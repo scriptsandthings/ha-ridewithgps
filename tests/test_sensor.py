@@ -10,6 +10,7 @@ import pytest
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.ridewithgps.const import MAX_RECENT_RIDES
+from custom_components.ridewithgps.sensor import PRIVATE_ATTRIBUTES
 from homeassistant.config_entries import SOURCE_REAUTH
 from homeassistant.const import STATE_UNAVAILABLE
 from homeassistant.core import HomeAssistant
@@ -102,6 +103,11 @@ async def test_account_and_ride_values(
     assert ride_2.attributes["embed_url"].endswith("&privacyCode=abc")
     assert hass.states.get(RIDE_2_ACTIVITY).state == "Cycling"
     assert hass.states.get(RIDE_2_AVG_HR).state == "unknown"
+
+    # Location and link attributes are kept out of the recorder.
+    assert ride_1.attributes.keys() >= PRIVATE_ATTRIBUTES
+    entity = hass.data["entity_components"]["sensor"].get_entity(RIDE_1_NAME)
+    assert entity._unrecorded_attributes >= PRIVATE_ATTRIBUTES
 
     # Only the name sensor carries attributes.
     assert "trip_id" not in hass.states.get(RIDE_1_DATE).attributes

@@ -297,10 +297,30 @@ class RideWithGPSAccountSensor(RideWithGPSAccountEntity, SensorEntity):
         return self.entity_description.value_fn(self.coordinator.data)
 
 
+# Attributes that can reveal where a rider lives or open a private ride.
+# They stay on the live state for map cards but are not written to the
+# recorder database, so they don't pile up in history.
+PRIVATE_ATTRIBUTES = frozenset(
+    {
+        "web_url",
+        "embed_url",
+        "start_lat",
+        "start_lng",
+        "end_lat",
+        "end_lng",
+        "sw_lat",
+        "sw_lng",
+        "ne_lat",
+        "ne_lng",
+    }
+)
+
+
 class RideWithGPSRideSensor(RideWithGPSRideEntity, SensorEntity):
     """One value of the ride in a recent ride slot."""
 
     entity_description: RideWithGPSRideSensorDescription
+    _unrecorded_attributes = PRIVATE_ATTRIBUTES
 
     def __init__(
         self,

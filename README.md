@@ -96,6 +96,17 @@ ride moves down one slot. Slots without a ride are unavailable.
 | Average power, Max power | W | Empty without a power meter |
 | Calories | kcal | |
 
+## Privacy
+
+The name sensor of each ride carries the ride's start and end coordinates, its
+bounding box and links to the ride. For rides that aren't public, the links
+include the ride's privacy code, which lets anyone with the link see the ride.
+
+- These attributes are **not saved to the recorder database**, so they don't
+  build up in history. Only the current value is kept.
+- Every Home Assistant user, and every dashboard, can still read the current
+  value. Keep that in mind before sharing a dashboard that shows them.
+
 ## How data is updated
 
 The integration polls Ride with GPS every 30 minutes. The first poll after
