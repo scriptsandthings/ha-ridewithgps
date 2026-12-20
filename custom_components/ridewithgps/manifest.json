@@ -1,14 +1,26 @@
 {
   "domain": "ridewithgps",
   "name": "Ride with GPS",
-  "codeowners": ["@scriptsandthings"],
+  "categories": [
+    "health_wellbeing"
+  ],
+  "codeowners": [
+    "@scriptsandthings"
+  ],
   "config_flow": true,
+  "connectivity": [
+    "cloud"
+  ],
   "documentation": "https://github.com/scriptsandthings/ha-ridewithgps",
   "integration_type": "service",
   "iot_class": "cloud_polling",
   "issue_tracker": "https://github.com/scriptsandthings/ha-ridewithgps/issues",
-  "loggers": ["aioridewithgps"],
+  "loggers": [
+    "aioridewithgps"
+  ],
   "quality_scale": "silver",
-  "requirements": ["aioridewithgps==0.1.7"],
+  "requirements": [
+    "aioridewithgps==0.1.7"
+  ],
   "version": "0.2.0"
 }
