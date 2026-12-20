@@ -1,0 +1,29 @@
+# Tool settings only. The integration itself is installed by HACS or by
+# copying custom_components/ridewithgps; it is not a Python package.
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+asyncio_default_test_loop_scope = "function"
+testpaths = ["tests"]
+
+[tool.coverage.run]
+source = ["custom_components.ridewithgps"]
+branch = true
+
+[tool.coverage.report]
+show_missing = true
+fail_under = 95
+
+[tool.ruff]
+target-version = "py314"
+line-length = 88
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "ASYNC", "RUF"]
+
+[tool.ruff.lint.isort]
+# Same import grouping as Home Assistant core.
+force-sort-within-sections = true
+known-first-party = ["custom_components.ridewithgps", "homeassistant"]
+combine-as-imports = true

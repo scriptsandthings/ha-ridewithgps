@@ -1,0 +1,106 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Connect to Ride with GPS",
+        "description": "Enter your Ride with GPS API key and the email and password of your account. Create an API key on the [API clients page]({api_clients_url}). The password is used once to get an auth token and is not stored.",
+        "data": {
+          "api_key": "API key",
+          "email": "Email",
+          "password": "Password"
+        },
+        "data_description": {
+          "api_key": "The key of an API client you created in your Ride with GPS account.",
+          "email": "The email you use to log in to Ride with GPS.",
+          "password": "Your Ride with GPS password."
+        }
+      },
+      "reauth_confirm": {
+        "title": "Log in to Ride with GPS again",
+        "description": "Ride with GPS no longer accepts the stored token. Log in again to get a new one.",
+        "data": {
+          "email": "Email",
+          "password": "Password"
+        },
+        "data_description": {
+          "email": "The email you use to log in to Ride with GPS.",
+          "password": "Your Ride with GPS password."
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "Ride with GPS rejected the login. Check the API key, email and password.",
+      "cannot_connect": "Could not reach Ride with GPS. Try again later.",
+      "unknown": "Unexpected error. Check the Home Assistant log for details."
+    },
+    "abort": {
+      "already_configured": "This Ride with GPS account is already set up.",
+      "reauth_successful": "Logged in again. The new token is saved.",
+      "wrong_account": "That login belongs to a different Ride with GPS account than this entry."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "trip_count": {
+        "name": "Total rides"
+      },
+      "route_count": {
+        "name": "Total routes"
+      },
+      "total_distance": {
+        "name": "Total distance"
+      },
+      "total_elevation_gain": {
+        "name": "Total elevation gain"
+      },
+      "total_moving_time": {
+        "name": "Total moving time"
+      },
+      "ride_name": {
+        "name": "Name"
+      },
+      "ride_date": {
+        "name": "Date"
+      },
+      "ride_activity_type": {
+        "name": "Activity type"
+      },
+      "ride_distance": {
+        "name": "Distance"
+      },
+      "ride_duration": {
+        "name": "Duration"
+      },
+      "ride_moving_time": {
+        "name": "Moving time"
+      },
+      "ride_elevation_gain": {
+        "name": "Elevation gain"
+      },
+      "ride_avg_speed": {
+        "name": "Average speed"
+      },
+      "ride_max_speed": {
+        "name": "Max speed"
+      },
+      "ride_avg_heart_rate": {
+        "name": "Average heart rate"
+      },
+      "ride_max_heart_rate": {
+        "name": "Max heart rate"
+      },
+      "ride_avg_cadence": {
+        "name": "Average cadence"
+      },
+      "ride_avg_power": {
+        "name": "Average power"
+      },
+      "ride_max_power": {
+        "name": "Max power"
+      },
+      "ride_calories": {
+        "name": "Calories"
+      }
+    }
+  }
+}
