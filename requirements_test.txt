@@ -3,3 +3,7 @@
 pytest-homeassistant-custom-component==0.13.375
 pytest-cov==7.1.0
 aioridewithgps==0.1.7
+# The test harness patches habluetooth.util.recover_adapter, which newer
+# habluetooth releases removed. Pinned to what Home Assistant 2026.10.4 (the
+# version the harness runs) pins in its package_constraints.txt.
+habluetooth==7.1.2
