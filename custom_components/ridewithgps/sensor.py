@@ -42,7 +42,7 @@ from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
 from . import RideWithGPSConfigEntry
-from .const import MAX_RECENT_RIDES
+from .const import CONF_SHOW_LOCATION, DEFAULT_SHOW_LOCATION, MAX_RECENT_RIDES
 from .coordinator import RideWithGPSCoordinator, RideWithGPSData
 from .entity import (
     RideWithGPSAccountEntity,
@@ -298,8 +298,8 @@ class RideWithGPSAccountSensor(RideWithGPSAccountEntity, SensorEntity):
 
 
 # Attributes that can reveal where a rider lives or open a private ride.
-# They stay on the live state for map cards but are not written to the
-# recorder database, so they don't pile up in history.
+# They are only set when the "show_location" option is on. Even then they
+# are not written to the recorder database, so they don't pile up in history.
 PRIVATE_ATTRIBUTES = frozenset(
     {
         "web_url",
@@ -332,6 +332,10 @@ class RideWithGPSRideSensor(RideWithGPSRideEntity, SensorEntity):
         """Initialize the sensor."""
         super().__init__(coordinator, entry, description.key, ride_index)
         self.entity_description = description
+        # Changing the option reloads the entry, which recreates the sensors.
+        self._show_location: bool = entry.options.get(
+            CONF_SHOW_LOCATION, DEFAULT_SHOW_LOCATION
+        )
 
     @property
     def _trip(self) -> TripSummary | None:
@@ -351,11 +355,20 @@ class RideWithGPSRideSensor(RideWithGPSRideEntity, SensorEntity):
         """Return details of the ride, on the name sensor only.
 
         Putting them on one sensor instead of all 15 keeps the database
-        small. They include links to the ride and a map embed, plus the
-        ride's start, end and bounding box for map cards.
+        small. With the "show_location" option on, they also include links
+        to the ride and a map embed, plus the ride's start, end and bounding
+        box for map cards.
         """
         if self.entity_description.key != "name" or (trip := self._trip) is None:
             return None
+
+        attributes: dict[str, Any] = {
+            "trip_id": trip.id,
+            "locality": trip.locality,
+            "administrative_area": trip.administrative_area,
+        }
+        if not self._show_location:
+            return attributes
 
         # Rides that aren't public carry a privacy code in their web link.
         # The map embed needs the same code to show them.
@@ -370,10 +383,7 @@ class RideWithGPSRideSensor(RideWithGPSRideEntity, SensorEntity):
         if privacy_code:
             embed_url += f"&privacyCode={privacy_code}"
 
-        return {
-            "trip_id": trip.id,
-            "locality": trip.locality,
-            "administrative_area": trip.administrative_area,
+        return attributes | {
             "web_url": trip.html_url or trip.web_url,
             "embed_url": embed_url,
             "start_lat": trip.first_lat,

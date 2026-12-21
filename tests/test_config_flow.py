@@ -10,7 +10,13 @@ from aioridewithgps import AuthenticationError, RideWithGPSError
 import pytest
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
-from custom_components.ridewithgps.const import CONF_API_KEY, CONF_AUTH_TOKEN, DOMAIN
+from custom_components.ridewithgps.const import (
+    CONF_API_KEY,
+    CONF_AUTH_TOKEN,
+    CONF_SHOW_LOCATION,
+    DOMAIN,
+)
+from custom_components.ridewithgps.sensor import PRIVATE_ATTRIBUTES
 from homeassistant.config_entries import SOURCE_USER
 from homeassistant.const import CONF_EMAIL, CONF_PASSWORD
 from homeassistant.core import HomeAssistant
@@ -194,3 +200,26 @@ async def test_reauth_flow_wrong_account(
     assert result["type"] is FlowResultType.ABORT
     assert result["reason"] == "wrong_account"
     assert mock_config_entry.data[CONF_AUTH_TOKEN] == AUTH_TOKEN
+
+
+async def test_options_flow(
+    hass: HomeAssistant, mock_client: AsyncMock, mock_config_entry: MockConfigEntry
+) -> None:
+    """Turning on the location option reloads the entry and adds the attributes."""
+    mock_config_entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(mock_config_entry.entry_id)
+    await hass.async_block_till_done()
+    name_sensor = "sensor.recent_ride_1_name"
+    assert not hass.states.get(name_sensor).attributes.keys() & PRIVATE_ATTRIBUTES
+
+    result = await hass.config_entries.options.async_init(mock_config_entry.entry_id)
+    assert result["type"] is FlowResultType.FORM
+    assert result["step_id"] == "init"
+
+    result = await hass.config_entries.options.async_configure(
+        result["flow_id"], {CONF_SHOW_LOCATION: True}
+    )
+    await hass.async_block_till_done()
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert mock_config_entry.options == {CONF_SHOW_LOCATION: True}
+    assert hass.states.get(name_sensor).attributes.keys() >= PRIVATE_ATTRIBUTES

@@ -62,7 +62,16 @@ All communication goes through the
 | Email | The email you use to log in to Ride with GPS. |
 | Password | Your Ride with GPS password. It's used once to get an auth token and is not stored. |
 
-Each Ride with GPS account can be added once. There are no options to set.
+Each Ride with GPS account can be added once.
+
+### Options
+
+To change them, go to **Settings → Devices & services → Ride with GPS →
+Configure**. Saving reloads the integration.
+
+| Option | Default | What it does |
+|-|-|-|
+| Show ride locations and links | Off | Adds each ride's start and end coordinates, bounding box, `web_url` and `embed_url` to its name sensor. See [Privacy](#privacy) before turning it on. |
 
 ## Entities
 
@@ -83,7 +92,7 @@ ride moves down one slot. Slots without a ride are unavailable.
 
 | Sensor | Unit | Notes |
 |-|-|-|
-| Name | | Attributes: `trip_id`, `locality`, `administrative_area`, `web_url`, `embed_url`, start and end coordinates, bounding box |
+| Name | | Attributes: `trip_id`, `locality`, `administrative_area`. With **Show ride locations and links** on, also `web_url`, `embed_url`, start and end coordinates and bounding box |
 | Date | timestamp | Start of the ride, or upload time if unknown |
 | Activity type | | For example `cycling:road`; "Cycling" when not set |
 | Distance | km | |
@@ -124,14 +133,19 @@ kept in memory.
 
 ## Privacy
 
-The name sensor of each ride carries the ride's start and end coordinates, its
-bounding box and links to the ride. For rides that aren't public, the links
-include the ride's privacy code, which lets anyone with the link see the ride.
+Ride locations and links are **off by default**. The **Show ride locations
+and links** option adds each ride's start and end coordinates, its bounding
+box and links to the ride to its name sensor. Rides usually start at home, and
+for rides that aren't public the links include the ride's privacy code, which
+lets anyone with the link see the ride.
 
 - These attributes are **not saved to the recorder database**, so they don't
   build up in history. Only the current value is kept.
-- Every Home Assistant user, and every dashboard, can still read the current
-  value. Keep that in mind before sharing a dashboard that shows them.
+- Every Home Assistant user, and every dashboard, can read the current value.
+  Keep that in mind before turning the option on or sharing a dashboard that
+  shows them.
+- The [ride map API](#ride-map-api) serves coordinates and tracks whatever the
+  option is set to, but only to logged-in Home Assistant users.
 
 ## How data is updated
 

@@ -39,6 +39,20 @@
       "wrong_account": "That login belongs to a different Ride with GPS account than this entry."
     }
   },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Ride with GPS options",
+        "description": "Choose what the name sensor of each recent ride shows.",
+        "data": {
+          "show_location": "Show ride locations and links"
+        },
+        "data_description": {
+          "show_location": "Adds each ride's start and end coordinates, bounding box and links to its name sensor. Rides usually start at home, and the links of private rides let anyone who has them see the ride. Every Home Assistant user can read these attributes."
+        }
+      }
+    }
+  },
   "entity": {
     "sensor": {
       "trip_count": {

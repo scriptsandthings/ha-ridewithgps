@@ -18,5 +18,11 @@ DEFAULT_SCAN_INTERVAL: Final = 1800
 # Each ride slot has 15 sensors, so 10 slots make 150 sensors.
 MAX_RECENT_RIDES: Final = 10
 
+# Option: also put each ride's coordinates and links on its name sensor.
+# Off by default: rides usually start at home, and the links of private
+# rides carry a code that lets anyone with the link see the ride.
+CONF_SHOW_LOCATION: Final = "show_location"
+DEFAULT_SHOW_LOCATION: Final = False
+
 # Shown on every device this integration creates.
 MANUFACTURER: Final = "Ride with GPS"

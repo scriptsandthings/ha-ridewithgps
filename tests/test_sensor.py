@@ -9,7 +9,7 @@ from aioridewithgps import AuthenticationError, RideWithGPSError, SyncItem, Sync
 import pytest
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
-from custom_components.ridewithgps.const import MAX_RECENT_RIDES
+from custom_components.ridewithgps.const import CONF_SHOW_LOCATION, MAX_RECENT_RIDES
 from custom_components.ridewithgps.sensor import PRIVATE_ATTRIBUTES
 from homeassistant.config_entries import SOURCE_REAUTH
 from homeassistant.const import STATE_UNAVAILABLE
@@ -83,7 +83,12 @@ async def test_account_and_ride_values(
     hass: HomeAssistant, mock_client: AsyncMock, mock_config_entry: MockConfigEntry
 ) -> None:
     """Totals add up every ride, and the newest ride is in slot 1."""
-    await _setup(hass, mock_config_entry)
+    mock_config_entry.add_to_hass(hass)
+    hass.config_entries.async_update_entry(
+        mock_config_entry, options={CONF_SHOW_LOCATION: True}
+    )
+    assert await hass.config_entries.async_setup(mock_config_entry.entry_id)
+    await hass.async_block_till_done()
 
     assert hass.states.get(TOTAL_RIDES).state == "2"
     assert hass.states.get(TOTAL_ROUTES).state == "1"
@@ -114,6 +119,18 @@ async def test_account_and_ride_values(
 
     # Slots without a ride are unavailable.
     assert hass.states.get(RIDE_3_NAME).state == STATE_UNAVAILABLE
+
+
+async def test_locations_off_by_default(
+    hass: HomeAssistant, mock_client: AsyncMock, mock_config_entry: MockConfigEntry
+) -> None:
+    """Without the option, no coordinates or links are on the name sensor."""
+    await _setup(hass, mock_config_entry)
+
+    attributes = hass.states.get(RIDE_1_NAME).attributes
+    assert attributes["trip_id"] == 1001
+    assert "locality" in attributes
+    assert not attributes.keys() & PRIVATE_ATTRIBUTES
 
 
 async def test_incremental_sync(

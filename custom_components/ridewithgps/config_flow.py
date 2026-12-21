@@ -7,6 +7,8 @@ Setup, from the Home Assistant UI:
 
 Reauthentication: when the token stops working, Home Assistant asks for
 the email and password again and stores the new token.
+
+Options: whether each ride's coordinates and links go on its name sensor.
 """
 
 from __future__ import annotations
@@ -24,16 +26,29 @@ from aioridewithgps import (
 )
 import probatio
 
-from homeassistant.config_entries import ConfigFlow, ConfigFlowResult
+from homeassistant.config_entries import (
+    ConfigEntry,
+    ConfigFlow,
+    ConfigFlowResult,
+    OptionsFlowWithReload,
+)
 from homeassistant.const import CONF_EMAIL, CONF_PASSWORD
+from homeassistant.core import callback
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.selector import (
+    BooleanSelector,
     TextSelector,
     TextSelectorConfig,
     TextSelectorType,
 )
 
-from .const import CONF_API_KEY, CONF_AUTH_TOKEN, DOMAIN
+from .const import (
+    CONF_API_KEY,
+    CONF_AUTH_TOKEN,
+    CONF_SHOW_LOCATION,
+    DEFAULT_SHOW_LOCATION,
+    DOMAIN,
+)
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -54,6 +69,13 @@ STEP_USER_DATA_SCHEMA = probatio.Schema(
     {probatio.Required(CONF_API_KEY): str, **CREDENTIALS_SCHEMA}
 )
 STEP_REAUTH_DATA_SCHEMA = probatio.Schema(CREDENTIALS_SCHEMA)
+OPTIONS_SCHEMA = probatio.Schema(
+    {
+        probatio.Required(
+            CONF_SHOW_LOCATION, default=DEFAULT_SHOW_LOCATION
+        ): BooleanSelector()
+    }
+)
 
 # Linked from the setup form, where users create their API key.
 API_CLIENTS_URL = "https://ridewithgps.com/api/api_clients"
@@ -63,6 +85,12 @@ class RideWithGPSConfigFlow(ConfigFlow, domain=DOMAIN):
     """Handle the setup and reauthentication of Ride with GPS."""
 
     VERSION = 1
+
+    @staticmethod
+    @callback
+    def async_get_options_flow(config_entry: ConfigEntry) -> RideWithGPSOptionsFlow:
+        """Return the options flow."""
+        return RideWithGPSOptionsFlow()
 
     async def _authenticate(
         self, api_key: str, email: str, password: str
@@ -159,4 +187,22 @@ class RideWithGPSConfigFlow(ConfigFlow, domain=DOMAIN):
             step_id="reauth_confirm",
             data_schema=STEP_REAUTH_DATA_SCHEMA,
             errors=errors,
+        )
+
+
+class RideWithGPSOptionsFlow(OptionsFlowWithReload):
+    """Change the options. Saving reloads the entry, so sensors pick them up."""
+
+    async def async_step_init(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Show the options form, filled in with the current values."""
+        if user_input is not None:
+            return self.async_create_entry(data=user_input)
+
+        return self.async_show_form(
+            step_id="init",
+            data_schema=self.add_suggested_values_to_schema(
+                OPTIONS_SCHEMA, self.config_entry.options
+            ),
         )
