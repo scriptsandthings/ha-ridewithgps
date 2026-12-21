@@ -52,6 +52,6 @@ jobs:
         run: ruff check .
       - name: Check formatting
         run: ruff format --check .
-      # Fails below 95% coverage (pyproject.toml) or on any warning.
+      # Fails below 95% coverage or on any warning (both set in pyproject.toml).
       - name: Test
-        run: pytest -v -W error --cov
+        run: pytest -v --cov

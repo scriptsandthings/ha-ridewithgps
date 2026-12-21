@@ -9,6 +9,8 @@ How it fits together:
     - A DataUpdateCoordinator polls every 30 minutes. The first poll loads
       every trip and route; later polls ask the sync endpoint what changed.
     - The sensor platform reads everything from the coordinator.
+    - views.py serves recent rides and GPS tracks to ride map dashboards,
+      through Home Assistant's API, so they need a login.
 """
 
 from __future__ import annotations
@@ -22,6 +24,7 @@ from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
 from .const import CONF_API_KEY, CONF_AUTH_TOKEN
 from .coordinator import RideWithGPSCoordinator
+from .views import async_register_views
 
 # This integration only provides sensors.
 PLATFORMS: list[Platform] = [Platform.SENSOR]
@@ -52,6 +55,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: RideWithGPSConfigEntry) 
     entry.runtime_data = coordinator
 
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
+
+    # The logged-in ride map API (see views.py).
+    async_register_views(hass)
     return True
 
 

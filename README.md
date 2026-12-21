@@ -96,6 +96,32 @@ ride moves down one slot. Slots without a ride are unavailable.
 | Average power, Max power | W | Empty without a power meter |
 | Calories | kcal | |
 
+## Ride map API
+
+For dashboards that draw your rides on a map, the integration serves your
+recent rides and their GPS tracks from Home Assistant's own API. Every request
+needs a Home Assistant login, so nothing is published under `/local/`.
+
+| Endpoint | Returns |
+|-|-|
+| `GET /api/ridewithgps/rides` | The 10 most recent rides, newest first, with stats and start and end coordinates |
+| `GET /api/ridewithgps/rides/{index}/track` | The GPS track of the ride in slot `{index}` (0 is the newest), as `[latitude, longitude]` pairs |
+
+Send a Home Assistant access token in the `Authorization: Bearer` header. A page
+in an iframe card on your dashboard can borrow the dashboard's login:
+
+```js
+const hass = window.parent.document.querySelector("home-assistant").hass;
+const resp = await fetch("/api/ridewithgps/rides", {
+  headers: { Authorization: `Bearer ${hass.auth.accessToken}` },
+});
+const rides = await resp.json();
+```
+
+With more than one account, add `?entry_id=<config entry ID>` to pick one.
+Tracks are fetched from Ride with GPS the first time they're asked for, then
+kept in memory.
+
 ## Privacy
 
 The name sensor of each ride carries the ride's start and end coordinates, its

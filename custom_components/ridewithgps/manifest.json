@@ -11,6 +11,9 @@
   "connectivity": [
     "cloud"
   ],
+  "dependencies": [
+    "http"
+  ],
   "documentation": "https://github.com/scriptsandthings/ha-ridewithgps",
   "integration_type": "service",
   "iot_class": "cloud_polling",

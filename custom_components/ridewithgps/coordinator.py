@@ -92,6 +92,9 @@ class RideWithGPSCoordinator(DataUpdateCoordinator[RideWithGPSData]):
         self._all_trips: list[TripSummary] = []  # Every trip seen so far
         self._all_routes: list[RouteSummary] = []  # Every route seen so far
         self._initial_load_done = False  # True once the full load succeeded
+        # GPS tracks fetched for the ride map API, by trip ID. Only tracks
+        # of the current recent rides are kept; see _build_data.
+        self._tracks: dict[int, list[list[float]]] = {}
 
     async def _async_update_data(self) -> RideWithGPSData:
         """Fetch new data. DataUpdateCoordinator calls this on every poll.
@@ -167,11 +170,13 @@ class RideWithGPSCoordinator(DataUpdateCoordinator[RideWithGPSData]):
                 # it changes, and the next restart reloads everything.
                 _LOGGER.debug("Could not fetch changed trip %s", trip_id)
                 return
-            # Replace any older copy of the trip.
+            # Replace any older copy of the trip, and its track.
             self._all_trips = [t for t in self._all_trips if t.id != trip_id]
             self._all_trips.append(trip)
+            self._tracks.pop(trip_id, None)
         elif action == "deleted":
             self._all_trips = [t for t in self._all_trips if t.id != trip_id]
+            self._tracks.pop(trip_id, None)
 
     async def _handle_route_sync(self, route_id: int, action: str) -> None:
         """Apply one route change from the sync endpoint.
@@ -188,6 +193,21 @@ class RideWithGPSCoordinator(DataUpdateCoordinator[RideWithGPSData]):
         elif action == "deleted":
             self._all_routes = [r for r in self._all_routes if r.id != route_id]
 
+    async def async_get_track(self, trip_id: int) -> list[list[float]]:
+        """Return a ride's GPS track as [latitude, longitude] pairs.
+
+        Fetched from Ride with GPS on first use, then served from memory.
+        A finished ride's track doesn't change, except when the ride is
+        edited, which the sync step handles by dropping the cached copy.
+
+        Raises:
+            RideWithGPSError: The track couldn't be fetched.
+        """
+        if (track := self._tracks.get(trip_id)) is None:
+            track = await self.client.get_trip_track_points(trip_id)
+            self._tracks[trip_id] = track
+        return track
+
     def _build_data(self, user: User) -> RideWithGPSData:
         """Sort the trips, add up the totals and pick the recent rides."""
         # Newest first, by start time, or upload time when there's no start.
@@ -196,6 +216,11 @@ class RideWithGPSCoordinator(DataUpdateCoordinator[RideWithGPSData]):
             key=lambda t: t.departed_at or t.created_at,
             reverse=True,
         )
+
+        # Forget tracks of rides that left the recent list.
+        recent = sorted_trips[:MAX_RECENT_RIDES]
+        recent_ids = {t.id for t in recent}
+        self._tracks = {k: v for k, v in self._tracks.items() if k in recent_ids}
 
         return RideWithGPSData(
             user=user,
@@ -206,5 +231,5 @@ class RideWithGPSCoordinator(DataUpdateCoordinator[RideWithGPSData]):
             total_distance=sum(t.distance for t in self._all_trips),
             total_elevation_gain=sum(t.elevation_gain for t in self._all_trips),
             total_moving_time=sum(t.moving_time for t in self._all_trips),
-            recent_trips=sorted_trips[:MAX_RECENT_RIDES],
+            recent_trips=recent,
         )
