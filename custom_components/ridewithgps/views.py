@@ -116,11 +116,17 @@ class RideWithGPSTrackView(_RideWithGPSView):
             return self.json_message("No Ride with GPS account", HTTPStatus.NOT_FOUND)
 
         trips = coordinator.data.recent_trips
-        if not index.isdigit() or int(index) >= len(trips):
+        # isascii() as well, because isdecimal() alone also accepts digits from
+        # other scripts. A slot is at most 2 digits, so the length check also
+        # keeps int() away from huge input.
+        if not (index.isascii() and index.isdecimal() and len(index) <= 3):
+            return self.json_message("No ride in that slot", HTTPStatus.NOT_FOUND)
+        slot = int(index)
+        if slot >= len(trips):
             return self.json_message("No ride in that slot", HTTPStatus.NOT_FOUND)
 
         try:
-            points = await coordinator.async_get_track(trips[int(index)].id)
+            points = await coordinator.async_get_track(trips[slot].id)
         except RideWithGPSError:
             return self.json_message(
                 "Could not fetch the track from Ride with GPS", HTTPStatus.BAD_GATEWAY

@@ -114,8 +114,11 @@ async def test_track_errors(
     await _setup(hass, mock_config_entry)
     client = await hass_client()
 
-    for url in ("/api/ridewithgps/rides/9/track", "/api/ridewithgps/rides/x/track"):
-        assert (await client.get(url)).status == HTTPStatus.NOT_FOUND
+    # Out of range, not a number, a superscript and an Arabic-Indic digit
+    # (both pass str.isdigit()), a negative number, and a huge number.
+    for slot in ("9", "x", "%C2%B2", "%D9%A1", "-1", "9" * 5000):
+        resp = await client.get(f"/api/ridewithgps/rides/{slot}/track")
+        assert resp.status == HTTPStatus.NOT_FOUND, slot
     for url in (
         "/api/ridewithgps/rides?entry_id=nope",
         "/api/ridewithgps/rides/0/track?entry_id=nope",
