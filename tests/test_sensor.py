@@ -163,6 +163,49 @@ async def test_changed_trip_fetch_fails(
     assert hass.states.get(TOTAL_RIDES).state == "2"
 
 
+async def test_sync_edge_cases(
+    hass: HomeAssistant, mock_client: AsyncMock, mock_config_entry: MockConfigEntry
+) -> None:
+    """Unknown changes are ignored and a missing server time keeps the old one."""
+    await _setup(hass, mock_config_entry)
+
+    result = _sync(
+        ("collection", 1, "created"),  # Not a trip or route: ignored.
+        ("route", 2001, "added"),  # Collection change: ignored.
+    )
+    mock_client.get_sync.return_value = replace(result, rwgps_datetime=None)
+    await _poll(hass, mock_config_entry)
+    assert hass.states.get(TOTAL_ROUTES).state == "1"
+    mock_client.get_all_routes.assert_awaited_once()
+
+    # Without a new server time, the next sync starts from the old one.
+    await _poll(hass, mock_config_entry)
+    assert mock_client.get_sync.await_args.args == ("2026-06-16T00:00:00Z",)
+
+
+async def test_no_sync_baseline(
+    hass: HomeAssistant, mock_client: AsyncMock, mock_config_entry: MockConfigEntry
+) -> None:
+    """With no server time from the first load, later polls skip the sync."""
+    mock_client.get_sync.return_value = SyncResult(items=[], rwgps_datetime=None)
+    await _setup(hass, mock_config_entry)
+
+    await _poll(hass, mock_config_entry)
+    mock_client.get_sync.assert_awaited_once()
+    assert hass.states.get(TOTAL_RIDES).state == "2"
+
+
+async def test_empty_slot_has_no_value(
+    hass: HomeAssistant, mock_client: AsyncMock, mock_config_entry: MockConfigEntry
+) -> None:
+    """A sensor for an empty slot reports no value and no attributes."""
+    await _setup(hass, mock_config_entry)
+
+    entity = hass.data["entity_components"]["sensor"].get_entity(RIDE_3_NAME)
+    assert entity.native_value is None
+    assert entity.extra_state_attributes is None
+
+
 async def test_poll_failure_and_recovery(
     hass: HomeAssistant, mock_client: AsyncMock, mock_config_entry: MockConfigEntry
 ) -> None:

@@ -10,6 +10,7 @@ from pytest_homeassistant_custom_component.common import MockConfigEntry
 from pytest_homeassistant_custom_component.typing import ClientSessionGenerator
 
 from custom_components.ridewithgps.views import async_register_views
+from homeassistant.config_entries import ConfigEntryState
 from homeassistant.core import HomeAssistant
 from homeassistant.setup import async_setup_component
 
@@ -62,6 +63,26 @@ async def test_rides(
         f"/api/ridewithgps/rides?entry_id={mock_config_entry.entry_id}"
     )
     assert resp.status == HTTPStatus.OK
+
+
+async def test_unloaded_account_skipped(
+    hass: HomeAssistant,
+    hass_client: ClientSessionGenerator,
+    mock_client: AsyncMock,
+    mock_config_entry: MockConfigEntry,
+) -> None:
+    """An account that isn't loaded is passed over for one that is."""
+    unloaded = MockConfigEntry(domain=mock_config_entry.domain, unique_id="999")
+    unloaded.add_to_hass(hass)
+    await _setup(hass, mock_config_entry)
+    assert unloaded.state is not ConfigEntryState.LOADED
+    client = await hass_client()
+
+    resp = await client.get("/api/ridewithgps/rides")
+    assert resp.status == HTTPStatus.OK
+    assert len(await resp.json()) == 2
+    resp = await client.get(f"/api/ridewithgps/rides?entry_id={unloaded.entry_id}")
+    assert resp.status == HTTPStatus.NOT_FOUND
 
 
 async def test_track_is_fetched_once(
