@@ -36,26 +36,42 @@ All communication goes through the
 
 ## Installation
 
-### HACS (recommended)
+### HACS / Marketplace (recommended)
 
-1. Open HACS in Home Assistant and search for **Ride with GPS**.
-2. If it doesn't appear, open **⋮ → Custom repositories**, add
-   `https://github.com/scriptsandthings/ha-ridewithgps` as an **Integration**,
-   then search again.
-3. Select **Ride with GPS** and click **Download**.
-4. Restart Home Assistant.
+Home Assistant 2026.11 and later has HACS built in as the **Marketplace**. On
+older versions, install [HACS](https://hacs.xyz) first. The button works with both.
+
+1. Search for **Ride with GPS** in HACS or the Marketplace, or click the button
+   to go straight to it:
+
+   [![Open Ride with GPS in your Home Assistant.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=scriptsandthings&repository=ha-ridewithgps&category=integration)
+
+   If it doesn't appear, add `https://github.com/scriptsandthings/ha-ridewithgps`
+   under **Custom repositories** as an **Integration**, then search again.
+2. Click **Download**.
+3. Restart Home Assistant.
+4. Continue with [Configuration](#configuration).
 
 ### Manual
 
-1. Copy `custom_components/ridewithgps` into the `custom_components/` folder of
-   your Home Assistant configuration.
-2. Restart Home Assistant.
+1. Download the [latest release](https://github.com/scriptsandthings/ha-ridewithgps/releases/latest).
+2. Open your Home Assistant configuration folder (the one with
+   `configuration.yaml`). Create a `custom_components` folder there if you don't
+   have one.
+3. Copy the `custom_components/ridewithgps` folder from the download into it. The
+   result should be `custom_components/ridewithgps/`.
+4. Restart Home Assistant.
+5. Continue with [Configuration](#configuration).
 
 ## Configuration
 
-1. Go to **Settings → Devices & services**.
-2. Click **+ Add integration** and search for "Ride with GPS".
-3. Fill in the form:
+1. After the restart, click the button to add the integration:
+
+   [![Add Ride with GPS to your Home Assistant.](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=ridewithgps)
+
+   Or go to **Settings → Devices & services**, click **+ Add integration** and
+   search for "Ride with GPS".
+2. Fill in the form:
 
 | Field | What to enter |
 |-|-|
