@@ -44,7 +44,7 @@ older versions, install [HACS](https://hacs.xyz) first. The button works with bo
 1. Search for **Ride with GPS** in HACS or the Marketplace, or click the button
    to go straight to it:
 
-   [![Open Ride with GPS in your Home Assistant.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=scriptsandthings&repository=ha-ridewithgps&category=integration)
+   [![Open Ride with GPS in your Home Assistant.](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=scriptsandthings&repository=ha-ridewithgps&category=integration)
 
    If it doesn't appear, add `https://github.com/scriptsandthings/ha-ridewithgps`
    under **Custom repositories** as an **Integration**, then search again.
