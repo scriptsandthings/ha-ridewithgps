@@ -38,11 +38,12 @@ All communication goes through the
 
 ### HACS (recommended)
 
-1. Open HACS in Home Assistant.
-2. Open the ⋮ menu → **Custom repositories**.
-3. Add `https://github.com/scriptsandthings/ha-ridewithgps` with category **Integration**.
-4. Search for "Ride with GPS" and click **Download**.
-5. Restart Home Assistant.
+1. Open HACS in Home Assistant and search for **Ride with GPS**.
+2. If it doesn't appear, open **⋮ → Custom repositories**, add
+   `https://github.com/scriptsandthings/ha-ridewithgps` as an **Integration**,
+   then search again.
+3. Select **Ride with GPS** and click **Download**.
+4. Restart Home Assistant.
 
 ### Manual
 

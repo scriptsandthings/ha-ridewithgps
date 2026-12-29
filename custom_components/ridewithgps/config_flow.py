@@ -66,7 +66,12 @@ CREDENTIALS_SCHEMA = {
 }
 
 STEP_USER_DATA_SCHEMA = probatio.Schema(
-    {probatio.Required(CONF_API_KEY): str, **CREDENTIALS_SCHEMA}
+    {
+        probatio.Required(CONF_API_KEY): TextSelector(
+            TextSelectorConfig(type=TextSelectorType.PASSWORD)
+        ),
+        **CREDENTIALS_SCHEMA,
+    }
 )
 STEP_REAUTH_DATA_SCHEMA = probatio.Schema(CREDENTIALS_SCHEMA)
 OPTIONS_SCHEMA = probatio.Schema(

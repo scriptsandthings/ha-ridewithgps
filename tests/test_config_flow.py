@@ -40,6 +40,7 @@ async def test_user_flow_success(
     assert result["step_id"] == "user"
     assert result["errors"] == {}
     assert "api_clients_url" in result["description_placeholders"]
+    assert result["data_schema"].schema[CONF_API_KEY].config["type"] == "password"
 
     result = await hass.config_entries.flow.async_configure(
         result["flow_id"], mock_user_input
@@ -102,6 +103,7 @@ async def test_user_flow_errors_and_recovery(
     )
     assert result["type"] is FlowResultType.FORM
     assert result["errors"] == {"base": error}
+    assert result["data_schema"].schema[CONF_API_KEY].config["type"] == "password"
 
     mock_authenticate.side_effect = None
     result = await hass.config_entries.flow.async_configure(
